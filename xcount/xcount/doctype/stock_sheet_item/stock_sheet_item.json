@@ -1,93 +1,69 @@
 {
- "creation": "2018-05-13 11:28:46.728865",
+ "actions": [],
+ "creation": "2026-12-13 12:00:00.000000",
  "doctype": "DocType",
- "document_type": "Other",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "barcode",
   "item_code",
   "item_name",
-  "warehouse",
-  "column_break_6",
+  "stock_uom",
   "qty",
-  "expected_qty",
-  "valuation_rate",
-  "batch_no"
+  "barcode"
  ],
  "fields": [
   {
-   "fieldname": "barcode",
-   "fieldtype": "Data",
-   "label": "Barcode",
-   "print_hide": 1
-  },
-  {
+   "columns": 4,
    "fieldname": "item_code",
    "fieldtype": "Link",
-   "in_global_search": 1,
    "in_list_view": 1,
-   "label": "Item Code",
+   "label": "Item",
    "options": "Item",
    "reqd": 1
   },
   {
+   "columns": 3,
+   "fetch_from": "item_code.item_name",
    "fieldname": "item_name",
    "fieldtype": "Data",
-   "in_global_search": 1,
+   "in_list_view": 1,
    "label": "Item Name",
-   "no_copy": 1,
-   "print_hide": 1,
    "read_only": 1
   },
   {
-   "fieldname": "warehouse",
+   "columns": 1,
+   "fetch_from": "item_code.stock_uom",
+   "fieldname": "stock_uom",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Warehouse",
-   "options": "Warehouse",
-   "reqd": 1
+   "label": "Stock UOM",
+   "options": "UOM",
+   "read_only": 1
   },
   {
-   "fieldname": "column_break_6",
-   "fieldtype": "Column Break"
-  },
-  {
+   "columns": 2,
+   "description": "Count in the stock UOM. Enter 0 if the item is not there.",
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Quantity"
+   "label": "Counted Qty"
   },
   {
-   "fieldname": "expected_qty",
-   "fieldtype": "Float",
-   "in_list_view": 1,
-   "label": "Expected Qty",
-   "read_only": 1
-  },
-  {
-   "fieldname": "valuation_rate",
+   "fieldname": "barcode",
    "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Valuation"
-  },
-  {
-   "fieldname": "batch_no",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Batch No",
-   "options": "Batch"
+   "label": "Last Barcode Scanned",
+   "read_only": 1
   }
  ],
  "istable": 1,
- "modified": "2020-10-01 19:18:04.024497",
+ "links": [],
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Xcount",
  "name": "Stock Sheet Item",
  "owner": "Administrator",
  "permissions": [],
- "quick_entry": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
- "track_changes": 1
+ "states": []
 }

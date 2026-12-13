@@ -1,0 +1,230 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "item_group",
+  "stock_uom",
+  "cb_1",
+  "counted",
+  "recounted",
+  "flagged",
+  "needs_rate",
+  "qty_section",
+  "expected_qty",
+  "counted_qty",
+  "variance_qty",
+  "cb_2",
+  "original_qty",
+  "moved_after_cutoff",
+  "value_section",
+  "current_valuation_rate",
+  "valuation_rate",
+  "suggested_rate",
+  "cb_3",
+  "expected_value",
+  "counted_value",
+  "variance_value",
+  "reason_section",
+  "reason_code",
+  "sources"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Item Group",
+   "options": "Item Group",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_uom",
+   "fieldtype": "Link",
+   "label": "Stock UOM",
+   "options": "UOM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "counted",
+   "fieldtype": "Check",
+   "label": "Counted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recounted",
+   "fieldtype": "Check",
+   "label": "Recounted",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "flagged",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Flagged",
+   "read_only": 1
+  },
+  {
+   "fieldname": "needs_rate",
+   "fieldtype": "Check",
+   "label": "Needs Valuation Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "qty_section",
+   "fieldtype": "Section Break",
+   "label": "Quantities"
+  },
+  {
+   "columns": 1,
+   "fieldname": "expected_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Expected Qty",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "counted_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Counted Qty",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "variance_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Variance Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Before any recount",
+   "fieldname": "original_qty",
+   "fieldtype": "Float",
+   "label": "First Count Qty",
+   "read_only": 1
+  },
+  {
+   "description": "Net stock movement dated after the cut-off. Information only.",
+   "fieldname": "moved_after_cutoff",
+   "fieldtype": "Float",
+   "label": "Moved After Cut-off",
+   "read_only": 1
+  },
+  {
+   "fieldname": "value_section",
+   "fieldtype": "Section Break",
+   "label": "Valuation"
+  },
+  {
+   "fieldname": "current_valuation_rate",
+   "fieldtype": "Currency",
+   "label": "Current Valuation Rate",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "description": "Only editable where the item has no valuation rate. Required before posting.",
+   "fieldname": "valuation_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Valuation Rate",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "description": "Last purchase rate, else the item's valuation or standard rate. Reference only.",
+   "fieldname": "suggested_rate",
+   "fieldtype": "Currency",
+   "label": "Suggested Rate",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expected_value",
+   "fieldtype": "Currency",
+   "label": "Expected Value",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "counted_value",
+   "fieldtype": "Currency",
+   "label": "Counted Value",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "variance_value",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Variance Value",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason_section",
+   "fieldtype": "Section Break",
+   "label": "Review"
+  },
+  {
+   "columns": 2,
+   "fieldname": "reason_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Variance Reason",
+   "options": "Stock Count Reason"
+  },
+  {
+   "fieldname": "sources",
+   "fieldtype": "Small Text",
+   "label": "Counted On Sheets",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-13 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Xcount",
+ "name": "Stock Count Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

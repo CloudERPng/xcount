@@ -1,241 +1,168 @@
-// Copyright (c) 2018, XLevel Retail Systems Nigeria Ltd and contributors
+// Copyright (c) 2018-2026, XLevel Retail Systems Nigeria Ltd and contributors
 // For license information, please see license.txt
+//
+// Counters never see system quantities on a sheet (blind count).
+// Only non-batch, non-serial items can be counted.
 
-let go_ahead = 0;
+const SHEET_METHOD = "xcount.xcount.doctype.stock_sheet.stock_sheet";
 
-frappe.ui.form.on('Stock Sheet', {
-	refresh: function(frm) {
-		if(frm.doc.docstatus < 1) {
-			frm.add_custom_button(__("Items"), function() {
-				frm.events.get_items(frm);
-			});
-		}
-		if (frm.is_new()){
-			frm.set_value('counted_by', frappe.session.user);
-		}
+frappe.ui.form.on("Stock Sheet", {
+	setup(frm) {
+		frm.set_query("stock_count", () => ({
+			filters: { docstatus: 0, status: ["in", ["Draft", "Counting", "Review"]] },
+		}));
+		frm.set_query("item_code", "items", () => ({
+			filters: { is_stock_item: 1, disabled: 0, has_batch_no: 0, has_serial_no: 0, has_variants: 0 },
+		}));
 	},
 
-	listen_to: function (frm, fieldname) {
-		const fn = (e) => {
-			if (frappe.ui.keys.key_map[e.which] === 'enter') {
-				if (e.target.dataset.fieldname === fieldname) {
-					e.preventDefault();
-					frm.set_value(fieldname, '');	// otherwise we might not get change event to trigger
-					go_ahead = 1;
-					frm.set_value(fieldname, flt(e.target.value));
-				}
-			}
+	refresh(frm) {
+		if (frm.is_new() && !frm.doc.counted_by) {
+			frm.set_value("counted_by", frappe.session.user);
 		}
-		frappe.ui.keys.on('enter', fn);
-	},
-
-	get_items: function(frm) {
-		frappe.prompt({label:"Warehouse", fieldtype:"Link", options:"Warehouse", reqd: 1},
-			function(data) {
-				frappe.call({
-					method:"erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_items",
-					args: {
-						warehouse: data.warehouse,
-						posting_date: frm.doc.stock_count_date,
-						posting_time: frm.doc.stock_count_time,
-						company: window.frappe.boot.user.defaults.company
-					},
-					callback: function(r) {
-						if (r.message) {
-							var items = [];
-							frm.clear_table("items");
-							for(var i=0; i< r.message.length; i++) {
-								var d = frm.add_child("items");
-								$.extend(d, r.message[i]);
-								if(!d.qty) d.qty = null;
-							}
-							frm.refresh_field("items");
-						}
-						else {
-							frappe.show_alert(`No items in '${data.warehouse}'`);
-						}
-					}
-				});
-			}
-		, __("Get Items"), __("Update"));
-	},
-
-	onload: function(frm) {
-		frm.add_fetch("item_code", "item_name", "item_name");
-
-		if (frm.fields_dict["items"].grid.get_field('batch_no')) {
-			frm.set_query("batch_no", "items", function(frm, cdt, cdn) {
-			  let item = locals[cdt][cdn];
-			  return {
-				query: "xcount.events.query.get_batch_nos",
-				filters: {
-				  "item": item.item_code
-				}
-			  }
-			});
+		if (frm.doc.docstatus === 0 && frm.doc.stock_count && !frm.doc.is_recount) {
+			frm.add_custom_button(__("Load Items"), () => frm.events.load_items(frm));
 		}
-		
-		if (frm.doc.company) {
-			erpnext.queries.setup_queries(frm, "Warehouse", function() {
-				return erpnext.queries.warehouse(frm.doc);
-			});
-		}
-
-		frm.events.listen_to(frm, 'barcode_qty');
-
-	},
-
-	barcode:function(frm) {
-		if (frm.doc.barcode) {
-			frappe.call({
-				method: 'erpnext.stock.get_item_details.get_item_code',
-				args: {'barcode': frm.doc.barcode},
-				callback: function(r) {
-					if (!r.exe){
-						const item_code = r.message;
-						const rows_with_item = frm.doc.items.filter(row => row.item_code === item_code);
-						const empty_rows = frm.doc.items.filter(row => !row.item_code);
-						let chosen_row;
-
-						// empty table or filled up table without item
-						if ((!empty_rows.length && !rows_with_item.length) || !frm.doc.items.length) {
-							chosen_row = frm.add_child('items');
-						}
-						// if item is already in the table, use the first one, else use the first empty row we find
-						else {
-							chosen_row = rows_with_item.length ? rows_with_item[0] : empty_rows[0];
-						}
-						go_ahead = 0;
-						frm.set_value('barcode_qty', 1);
-						frappe.model.set_value(chosen_row.doctype, chosen_row.name, 'barcode', frm.doc.barcode);
-					}
-
-					frm.refresh_field('items');
-					$('input[data-fieldname="barcode_qty"]').select();
-				}
-			});
+		if (frm.doc.docstatus === 0) {
+			frm.set_intro(
+				__("Scan each item, or type the item and the qty in the table. Count in the stock unit. Batch and serial tracked items are not covered by this sheet."),
+				"blue"
+			);
+			setTimeout(() => frm.events.focus_scan(frm), 300);
 		} else {
-			frm.set_value('barcode_qty', '');
+			frm.set_intro("");
 		}
 	},
 
-	barcode_qty: function(frm) {
-		if (frm.doc.barcode && frm.doc.barcode_qty && go_ahead) {
-			const rows_with_item = frm.doc.items.filter(row => row.barcode === frm.doc.barcode);
-			const empty_rows = frm.doc.items.filter(row => !row.item_code);
-			let chosen_row;
-
-			if ((!empty_rows.length && !rows_with_item.length) || !frm.doc.items.length) {
-				chosen_row = frm.add_child('items');
-			} else {
-				chosen_row = rows_with_item ? rows_with_item[0] : empty_rows[0];
-			}
-
-			frappe.model.set_value(chosen_row.doctype, chosen_row.name, 'qty', flt(chosen_row.qty) + flt(frm.doc.barcode_qty));
-
-			go_ahead = 0;
-
-			// let's clear the barcode for reuse
-			frm.set_value('barcode', '');
-
-			// reset the barcode_qty
-			frm.set_value('barcode_qty', '');
-
-			// move focus back to the barcode field
-			$('input[data-fieldname="barcode"]').select();
-		}
+	focus_scan(frm) {
+		const field = frm.get_field("scan_barcode");
+		if (field && field.$input && frm.doc.docstatus === 0) field.$input.focus();
 	},
 
-	set_item_code: function(doc, cdt, cdn) {
-		var d = frappe.model.get_doc(cdt, cdn);
-		if (d.barcode) {
-			frappe.call({
-				method: "erpnext.stock.get_item_details.get_item_code",
-				args: {"barcode": d.barcode },
-				callback: function(r) {
-					if (!r.exe){
-						frappe.model.set_value(cdt, cdn, "item_code", r.message);
-					}
+	scan_barcode(frm) {
+		const value = (frm.doc.scan_barcode || "").trim();
+		if (!value || frm._scanning) return;
+		if (!frm.doc.stock_count) {
+			frappe.msgprint(__("Select the Stock Count first."));
+			frm.set_value("scan_barcode", "");
+			return;
+		}
+		frm._scanning = true;
+		frappe
+			.call({
+				method: `${SHEET_METHOD}.resolve_item`,
+				args: { stock_count: frm.doc.stock_count, search_value: value },
+			})
+			.then((r) => {
+				const d = r.message || {};
+				const per_scan = flt(frm.doc.barcode_qty) || 1;
+				if (d.not_found) {
+					frappe.show_alert({ message: __("Nothing found for {0}", [value]), indicator: "red" }, 5);
+					frappe.utils.play_sound("error");
+				} else if (d.issue) {
+					frm.events.add_exception(frm, d, per_scan * flt(d.conversion_factor || 1));
+					frappe.show_alert(
+						{ message: __("{0}: {1}. Logged as an exception, not counted.", [d.item_code, d.issue]), indicator: "orange" },
+						7
+					);
+					frappe.utils.play_sound("error");
+				} else {
+					frm.events.add_count(frm, d, per_scan * flt(d.conversion_factor || 1));
+					frappe.utils.play_sound("submit");
 				}
+			})
+			.finally(() => {
+				frm._scanning = false;
+				frm.doc.scan_barcode = "";
+				frm.refresh_field("scan_barcode");
+				frm.events.focus_scan(frm);
 			});
-		}
 	},
 
-	set_expected_qty: function(frm, cdt, cdn) {
-		var d = frappe.model.get_doc(cdt, cdn);
-		if(d.item_code && d.warehouse) {
-			frappe.call({
-				method: "erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_stock_balance_for",
-				args: {
-					item_code: d.item_code,
-					warehouse: d.warehouse,
-					posting_date: frm.doc.stock_count_date,
-					posting_time: frm.doc.stock_count_time,
-					batch_no: d.batch_no
-				},
-				callback: function(r) {
-					frappe.model.set_value(cdt, cdn, "expected_qty", r.message.qty);
-					frappe.model.set_value(cdt, cdn, "valuation_rate", r.message.rate);
-				}
-			});
+	add_count(frm, d, qty) {
+		let row = (frm.doc.items || []).find((r) => r.item_code === d.item_code);
+		if (!row) {
+			row = (frm.doc.items || []).find((r) => !r.item_code);
 		}
-	},
-
-	default_warehouse: function(frm) {
-		$.each(frm.doc.items || [], function(i, d) {
-			if(!d.warehouse) d.warehouse = frm.doc.default_warehouse;
+		if (!row) {
+			row = frm.add_child("items");
+		}
+		frappe.model.set_value(row.doctype, row.name, {
+			item_code: d.item_code,
+			item_name: d.item_name,
+			stock_uom: d.stock_uom,
+			barcode: d.barcode || "",
+			qty: flt(row.qty) + qty,
 		});
-		refresh_field("items");
+		frm.refresh_field("items");
+		frappe.show_alert({ message: __("{0}: {1} {2}", [d.item_code, flt(row.qty), d.stock_uom]), indicator: "green" }, 2);
 	},
 
-	set_row_default_warehouse: function(frm, cdt, cdn) {
-		if (frm.doc.default_warehouse) {
-			const d = frappe.model.get_doc(cdt, cdn);
-			frappe.model.set_value(cdt, cdn, 'warehouse', frm.doc.default_warehouse);
+	add_exception(frm, d, qty) {
+		let row = (frm.doc.exceptions || []).find((r) => r.item_code === d.item_code && r.issue === d.issue);
+		if (!row) {
+			row = frm.add_child("exceptions", { item_code: d.item_code, item_name: d.item_name, issue: d.issue, qty: 0 });
 		}
-		frappe.model.set_value(cdt, cdn, 'warehouse', frm.doc.default_warehouse);
+		row.qty = flt(row.qty) + flt(qty);
+		frm.refresh_field("exceptions");
 	},
 
-	set_default_qty: function(frm, cdt, cdn) {
-		const doc = frappe.model.get_doc(cdt, cdn);
-		if (!flt(doc.qty)) {
-			frappe.model.set_value(cdt, cdn, 'qty', 1);
-		}
+	load_items(frm) {
+		frappe.prompt(
+			[
+				{ fieldname: "item_group", fieldtype: "Link", options: "Item Group", label: __("Item Group (optional)") },
+				{
+					fieldname: "only_with_stock",
+					fieldtype: "Check",
+					label: __("Only items the system holds stock for"),
+					default: 1,
+				},
+			],
+			(values) => {
+				frappe
+					.call({
+						method: `${SHEET_METHOD}.get_items_for_sheet`,
+						args: { stock_count: frm.doc.stock_count, ...values },
+						freeze: true,
+					})
+					.then((r) => {
+						const have = new Set((frm.doc.items || []).map((x) => x.item_code));
+						let added = 0;
+						(r.message || []).forEach((it) => {
+							if (have.has(it.item_code)) return;
+							frm.add_child("items", { ...it, qty: null });
+							added++;
+						});
+						frm.refresh_field("items");
+						frappe.show_alert({ message: __("{0} items loaded. Enter the counted qty for each.", [added]), indicator: "green" });
+					});
+			},
+			__("Load Items To Count"),
+			__("Load")
+		);
 	},
-
-	set_batch_query: function (frm, cdt, cdn) {  
-        let row = frappe.get_doc(cdt, cdn)
-        if (row.item_code && row.warehouse){
-			frappe.model.set_value(cdt, cdn, 'batch_no', null);
-			frm.refresh_field('items')
-            frm.set_query('batch_no', 'items', () => {
-                return {
-                    filters: {
-                        item  : row.item_code
-                    }
-                }
-            })
-        }
-    }
 });
 
-frappe.ui.form.on('Stock Sheet Item', {
-	barcode: function(frm, cdt, cdn) {
-		frm.events.set_item_code(frm, cdt, cdn);
+frappe.ui.form.on("Stock Sheet Item", {
+	item_code(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.item_code || !frm.doc.stock_count) return;
+		frappe
+			.call({
+				method: `${SHEET_METHOD}.resolve_item`,
+				args: { stock_count: frm.doc.stock_count, item_code: row.item_code },
+			})
+			.then((r) => {
+				const d = r.message || {};
+				if (d.issue) {
+					frm.events.add_exception(frm, d, flt(row.qty));
+					frm.get_field("items").grid.grid_rows_by_docname[cdn].remove();
+					frappe.msgprint({
+						title: __("Not counted"),
+						message: __("{0}: {1}. It has been logged under 'Items Not Counted On This Sheet'.", [d.item_code, d.issue]),
+						indicator: "orange",
+					});
+				}
+			});
 	},
-
-	warehouse: function(frm, cdt, cdn) {
-		frm.events.set_expected_qty(frm, cdt, cdn);
-		// frm.events.set_batch_query(frm, cdt, cdn);
-	},
-
-	item_code: function(frm, cdt, cdn) {
-		frm.events.set_row_default_warehouse(frm, cdt, cdn);
-		frm.events.set_expected_qty(frm, cdt, cdn);
-		// frm.events.set_batch_query(frm, cdt, cdn);
-	},
-	
-	batch_no: function(frm, cdt, cdn){
-		frm.events.set_expected_qty(frm, cdt, cdn);
-	}
 });

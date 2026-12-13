@@ -1,143 +1,185 @@
 {
  "actions": [],
  "autoname": "naming_series:",
- "creation": "2018-05-13 11:34:43.081775",
+ "creation": "2026-12-13 12:00:00.000000",
  "doctype": "DocType",
- "document_type": "Document",
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "stock_count",
+  "default_warehouse",
   "company",
   "col1",
+  "counted_by",
+  "zone",
   "stock_count_date",
   "stock_count_time",
-  "sb9",
-  "default_warehouse",
-  "sb_8",
-  "barcode",
-  "cb_8",
+  "is_recount",
+  "recount_round",
+  "scan_section",
+  "scan_barcode",
+  "cb_scan",
   "barcode_qty",
-  "sb_10",
+  "items_section",
   "items",
-  "section_break_9",
-  "counted_by",
-  "cb_12",
+  "total_qty",
+  "exceptions_section",
+  "exceptions",
+  "status_section",
   "reconciled",
+  "cb_status",
   "amended_from"
  ],
  "fields": [
   {
+   "default": "Sheet/",
    "fieldname": "naming_series",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Series",
-   "no_copy": 1,
    "options": "Sheet/",
-   "print_hide": 1,
-   "reqd": 1,
-   "set_only_once": 1
+   "reqd": 1
   },
   {
+   "fieldname": "stock_count",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Stock Count",
+   "options": "Stock Count",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "stock_count.warehouse",
+   "fieldname": "default_warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "stock_count.company",
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
    "options": "Company",
-   "remember_last_selected_value": 1,
-   "reqd": 1
+   "read_only": 1
   },
   {
    "fieldname": "col1",
    "fieldtype": "Column Break"
   },
   {
-   "default": "Today",
-   "fieldname": "stock_count_date",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Stock Count Date",
-   "oldfieldname": "reconciliation_date",
-   "oldfieldtype": "Date",
-   "read_only": 1,
-   "reqd": 1
-  },
-  {
-   "fieldname": "stock_count_time",
-   "fieldtype": "Time",
-   "in_list_view": 1,
-   "label": "Stock Count Time",
-   "oldfieldname": "reconciliation_time",
-   "oldfieldtype": "Time",
-   "read_only": 1,
-   "reqd": 1
-  },
-  {
-   "fieldname": "sb9",
-   "fieldtype": "Section Break",
-   "label": "Items"
-  },
-  {
-   "description": "This will populate the warehouse field in Stock Sheet Items",
-   "fieldname": "default_warehouse",
-   "fieldtype": "Link",
-   "label": "Default Warehouse",
-   "options": "Warehouse",
-   "reqd": 1
-  },
-  {
-   "fieldname": "sb_8",
-   "fieldtype": "Section Break"
-  },
-  {
-   "description": "The item with the inputed barcode will be added to Stock Sheet Items",
-   "fieldname": "barcode",
-   "fieldtype": "Data",
-   "label": "Barcode"
-  },
-  {
-   "fieldname": "cb_8",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "barcode_qty",
-   "fieldtype": "Float",
-   "label": "Quantity"
-  },
-  {
-   "fieldname": "sb_10",
-   "fieldtype": "Section Break"
-  },
-  {
-   "allow_bulk_edit": 1,
-   "fieldname": "items",
-   "fieldtype": "Table",
-   "label": "Items",
-   "options": "Stock Sheet Item",
-   "reqd": 1
-  },
-  {
-   "fieldname": "section_break_9",
-   "fieldtype": "Section Break",
-   "label": "Other Information"
-  },
-  {
    "fieldname": "counted_by",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Counted By",
    "options": "User",
+   "reqd": 1
+  },
+  {
+   "description": "Aisle, shelf or area this sheet covers",
+   "fieldname": "zone",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Zone / Area"
+  },
+  {
+   "default": "Today",
+   "fieldname": "stock_count_date",
+   "fieldtype": "Date",
+   "label": "Count Date",
+   "reqd": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "stock_count_time",
+   "fieldtype": "Time",
+   "label": "Count Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "is_recount",
+   "fieldtype": "Check",
+   "label": "Recount Sheet",
    "read_only": 1
   },
   {
-   "fieldname": "cb_12",
+   "depends_on": "is_recount",
+   "fieldname": "recount_round",
+   "fieldtype": "Int",
+   "label": "Recount Round",
+   "read_only": 1
+  },
+  {
+   "fieldname": "scan_section",
+   "fieldtype": "Section Break",
+   "label": "Scan"
+  },
+  {
+   "description": "Scan or type a barcode or item code and press Enter",
+   "fieldname": "scan_barcode",
+   "fieldtype": "Data",
+   "label": "Scan Barcode",
+   "options": "Barcode"
+  },
+  {
+   "fieldname": "cb_scan",
    "fieldtype": "Column Break"
   },
   {
-   "default": "0",
+   "default": "1",
+   "fieldname": "barcode_qty",
+   "fieldtype": "Float",
+   "label": "Qty per Scan"
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Stock Sheet Item"
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Float",
+   "label": "Total Qty Counted",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.exceptions && doc.exceptions.length",
+   "description": "Disabled, batch or serial tracked, non-stock and out-of-scope items found during the count. They are not added to the count. A supervisor must deal with them.",
+   "fieldname": "exceptions_section",
+   "fieldtype": "Section Break",
+   "label": "Items Not Counted On This Sheet"
+  },
+  {
+   "fieldname": "exceptions",
+   "fieldtype": "Table",
+   "label": "Exceptions",
+   "options": "Stock Sheet Exception"
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break"
+  },
+  {
    "fieldname": "reconciled",
    "fieldtype": "Check",
-   "in_standard_filter": 1,
+   "in_list_view": 1,
    "label": "Reconciled",
-   "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "cb_status",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "amended_from",
@@ -149,21 +191,31 @@
    "read_only": 1
   }
  ],
- "icon": "fa fa-upload-alt",
  "is_submittable": 1,
  "links": [],
- "max_attachments": 1,
- "modified": "2020-10-10 15:51:03.194263",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Xcount",
  "name": "Stock Sheet",
  "owner": "Administrator",
  "permissions": [
   {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock User",
+   "submit": 1,
+   "write": 1
+  },
+  {
    "amend": 1,
    "cancel": 1,
    "create": 1,
    "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
    "read": 1,
    "report": 1,
    "role": "Stock Manager",
@@ -172,8 +224,10 @@
    "write": 1
   }
  ],
- "search_fields": "stock_count_date",
- "show_name_in_global_search": 1,
+ "search_fields": "stock_count,counted_by,zone",
  "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "stock_count",
+ "track_changes": 1
 }

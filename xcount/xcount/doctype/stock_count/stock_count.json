@@ -1,0 +1,455 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-13 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "company",
+  "warehouse",
+  "status",
+  "cb_head",
+  "posting_date",
+  "posting_time",
+  "freeze_warehouse",
+  "scope_section",
+  "item_group",
+  "cb_scope",
+  "brand",
+  "tolerance_section",
+  "tolerance_pct",
+  "cb_tol",
+  "tolerance_value",
+  "accounts_section",
+  "expense_account",
+  "cb_acc",
+  "cost_center",
+  "coverage_section",
+  "coverage_html",
+  "review_section",
+  "review_stale",
+  "review_built_on",
+  "items",
+  "summary_section",
+  "total_lines",
+  "counted_lines",
+  "uncounted_lines",
+  "flagged_lines",
+  "missing_rate_lines",
+  "cb_sum",
+  "expected_value",
+  "counted_value",
+  "gain_value",
+  "loss_value",
+  "net_variance_value",
+  "exceptions_section",
+  "exceptions",
+  "sheets_section",
+  "sheets",
+  "posting_section",
+  "stock_reconciliation",
+  "remarks",
+  "cb_post",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "SC-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "SC-.YYYY.-",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nCounting\nReview\nPosted\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "description": "Stock is counted as at this date and time. The reconciliation posts here.",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Cut-off Date",
+   "reqd": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "posting_time",
+   "fieldtype": "Time",
+   "label": "Cut-off Time",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "While this count is in Counting or Review, block stock movements in this warehouse dated after the cut-off (for items in scope).",
+   "fieldname": "freeze_warehouse",
+   "fieldtype": "Check",
+   "label": "Freeze Warehouse While Counting"
+  },
+  {
+   "description": "Leave both blank to count the whole warehouse. Only items inside the scope are counted, and only those are zeroed if not found.",
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "Scope"
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Item Group",
+   "options": "Item Group"
+  },
+  {
+   "fieldname": "cb_scope",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "label": "Brand",
+   "options": "Brand"
+  },
+  {
+   "collapsible": 1,
+   "description": "Lines with a variance above either limit are flagged for recount and need a reason. Leave both at 0 to flag every variance.",
+   "fieldname": "tolerance_section",
+   "fieldtype": "Section Break",
+   "label": "Variance Tolerance"
+  },
+  {
+   "fieldname": "tolerance_pct",
+   "fieldtype": "Percent",
+   "label": "Flag If Variance Exceeds (%)"
+  },
+  {
+   "fieldname": "cb_tol",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tolerance_value",
+   "fieldtype": "Currency",
+   "label": "Flag If Variance Value Exceeds",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting"
+  },
+  {
+   "description": "Defaults to the company's Stock Adjustment Account",
+   "fieldname": "expense_account",
+   "fieldtype": "Link",
+   "label": "Difference Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cb_acc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "depends_on": "eval:['Counting','Review'].includes(doc.status)",
+   "fieldname": "coverage_section",
+   "fieldtype": "Section Break",
+   "label": "Coverage",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "coverage_html",
+   "fieldtype": "HTML",
+   "label": "Coverage",
+   "permlevel": 1
+  },
+  {
+   "depends_on": "eval:doc.items && doc.items.length",
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Review",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "review_stale",
+   "fieldtype": "Check",
+   "label": "Review Out Of Date",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_built_on",
+   "fieldtype": "Datetime",
+   "label": "Review Built On",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Count Lines",
+   "no_copy": 1,
+   "options": "Stock Count Item",
+   "permlevel": 1
+  },
+  {
+   "depends_on": "eval:doc.items && doc.items.length",
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "total_lines",
+   "fieldtype": "Int",
+   "label": "Lines",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "counted_lines",
+   "fieldtype": "Int",
+   "label": "Counted",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "uncounted_lines",
+   "fieldtype": "Int",
+   "label": "Not Counted (Set To Zero)",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "flagged_lines",
+   "fieldtype": "Int",
+   "label": "Flagged",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "missing_rate_lines",
+   "fieldtype": "Int",
+   "label": "Missing Valuation Rate",
+   "no_copy": 1,
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_sum",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expected_value",
+   "fieldtype": "Currency",
+   "label": "Expected Value",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "counted_value",
+   "fieldtype": "Currency",
+   "label": "Counted Value",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "gain_value",
+   "fieldtype": "Currency",
+   "label": "Gains",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "loss_value",
+   "fieldtype": "Currency",
+   "label": "Losses",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "net_variance_value",
+   "fieldtype": "Currency",
+   "label": "Net Variance",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.exceptions && doc.exceptions.length",
+   "description": "Items found or holding stock that this count cannot adjust. Deal with them separately.",
+   "fieldname": "exceptions_section",
+   "fieldtype": "Section Break",
+   "label": "Exceptions",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "exceptions",
+   "fieldtype": "Table",
+   "label": "Exceptions",
+   "no_copy": 1,
+   "options": "Stock Count Exception",
+   "permlevel": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sheets_section",
+   "fieldtype": "Section Break",
+   "label": "Stock Sheets"
+  },
+  {
+   "fieldname": "sheets",
+   "fieldtype": "Table",
+   "label": "Sheets Included",
+   "no_copy": 1,
+   "options": "Stock Count Sheet"
+  },
+  {
+   "fieldname": "posting_section",
+   "fieldtype": "Section Break",
+   "label": "Posting"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "stock_reconciliation",
+   "fieldtype": "Link",
+   "label": "Stock Reconciliation",
+   "no_copy": 1,
+   "options": "Stock Reconciliation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "cb_post",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Stock Count",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-13 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Xcount",
+ "name": "Stock Count",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Stock Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Stock User"
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "search_fields": "warehouse,posting_date,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "warehouse",
+ "track_changes": 1
+}
