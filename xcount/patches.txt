@@ -1,1 +1,5 @@
-xcount.patches.add_valuation_rates
+[pre_model_sync]
+xcount.patches.v2_0.retire_legacy_doctypes
+
+[post_model_sync]
+xcount.patches.v2_0.create_reason_codes

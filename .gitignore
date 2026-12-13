@@ -3,4 +3,4 @@
 *.egg-info
 *.swp
 tags
-xcount/docs/current
+xcount/docs/currentdump.rdb
